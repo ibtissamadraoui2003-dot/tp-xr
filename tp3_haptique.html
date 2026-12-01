@@ -50,7 +50,9 @@ $('support').textContent = navigator.vibrate
 /* ---------- A. Vibrations ---------- */
 function vibrer(motif) {
  if (navigator.vibrate) { navigator.vibrate(motif); }
- else { $('flash').style.background = '#ffb300'; setTimeout(() => { $('flash').style.background = '#ddd'; }, 150); }
+ document.body.style.background = '#ffe082';
+ setTimeout(() => { document.body.style.background = ''; }, 150);
+ $('support').textContent = 'Dernier motif envoyé : ' + JSON.stringify(motif) + (navigator.vibrate ? '' : ' (pas de vibration sur ce navigateur : flash à la place)');
 }
 document.querySelectorAll('[data-v]').forEach(b => {
  b.onclick = () => vibrer(b.dataset.v.split(',').map(Number));
