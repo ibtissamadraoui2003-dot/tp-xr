@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TP3 - Commandes vocales</title>
+<style>
+ body { font-family: system-ui, sans-serif; margin: 14px; font-size: 18px; }
+ button { font-size: 19px; padding: 12px 16px; margin: 4px 4px 4px 0; border-radius: 8px; border: 0; background: #1565c0; color: #fff; }
+ button.sec { background: #546e7a; }
+ #micro { background: #c62828; }
+ #procedure { background: #263238; color: #fff; padding: 12px; border-radius: 10px; }
+ #procedure li.actuelle { color: #ffd54f; font-weight: bold; }
+ pre { background: #eceff1; padding: 10px; border-radius: 8px; font-size: 15px; white-space: pre-wrap; }
+ input[type=text] { font-size: 18px; padding: 8px; width: 70%; }
+</style>
+</head>
+<body>
+<h2>Assistant de maintenance (voix)</h2>
+<div id="procedure">
+ <b>Procédure : remplacer le filtre</b>
+ <ol id="etapes"></ol>
+</div>
+<p><button id="micro">Appuyer pour parler</button>
+ <span id="indicateur">Micro éteint</span></p>
+<p>Commandes : <i>suivant, précédent, valide, annule, aide, montre-moi la vis du capot</i></p>
+<p><b>Repli sans micro</b> (toujours prévoir une alternative) :<br>
+ <button class="sec" data-cmd="PRECEDENT">Précédent</button>
+ <button class="sec" data-cmd="SUIVANT">Suivant</button>
+ <button class="sec" data-cmd="AIDE">Aide</button></p>
+<p>Simuler une phrase (test en classe bruyante) :<br>
+ <input type="text" id="simu" placeholder="ex : montre-moi la vis du capot">
+ <button class="sec" id="bSimu">Envoyer</button></p>
+<h3>Ce que le système a compris</h3>
+<pre id="resultat">-</pre>
+<div id="confirmation" style="display:none">
+ <b id="questionConf"></b><br>
+ <button id="oui">Oui</button> <button id="non" class="sec">Non</button>
+</div>
+<h3>Journal</h3>
+<pre id="journal"></pre>
+<script>
+/* ===================== 1. Compréhension (commandes fermées + intention/entités) ===================== */
+function normaliser(txt) { // minuscules, sans accents, sans ponctuation
+ return txt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+ .replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+const COMMANDES = [ // commande fermée : liste de formulations prévues
+ { intention: 'SUIVANT', motifs: ['suivant', 'etape suivante', 'prochaine etape', 'continue'] },
+ { intention: 'PRECEDENT', motifs: ['precedent', 'retour', 'reviens', 'etape precedente'] },
+ { intention: 'VALIDER', motifs: ['valide', 'valider', 'confirme', "c'est fait"] },
+ { intention: 'ANNULER', motifs: ['annule', 'annuler', 'stop'] },
+ { intention: 'AIDE', motifs: ['aide', 'au secours', 'je suis bloque'] }
+];
+function comprendre(texte) {
+ const t = normaliser(texte);
+ // 1) intention + entités ("montre-moi la vis du capot")
+ const m = t.match(/montre(?: moi)? (?:la |le |les |l')?([a-z]+)(?: (?:du|de la|de l'|des) ?([a-z]+))?/);
+ if (m) return { intention: 'AFFICHER_PIECE', entites: { piece: m[1], emplacement: m[2] || null } };
+ // 2) commandes fermées
+ for (const c of COMMANDES) {
+ if (c.motifs.some(p => (' ' + t + ' ').includes(' ' + p + ' '))) return { intention: c.intention, entites: {} };
+ }
+ return { intention:
