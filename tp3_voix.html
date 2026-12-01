@@ -51,9 +51,9 @@ function normaliser(txt) { // minuscules, sans accents, sans ponctuation
  return propre.split(' ').filter(Boolean).join(' ');
 }
 const COMMANDES = [
- { intention: 'SUIVANT', motifs: ['suivant', 'etape suivante', 'prochaine etape', 'continue'] },
+ { intention: 'SUIVANT', motifs: ['suivant', 'etape suivante', 'prochaine etape', 'continue', 'passe a la suite'] },
  { intention: 'PRECEDENT', motifs: ['precedent', 'retour', 'reviens', 'etape precedente'] },
- { intention: 'VALIDER', motifs: ['valide', 'valider', 'confirme', "c'est fait"] },
+ { intention: 'VALIDER', motifs: ['valide', 'valider', 'confirme', "c'est fait", "j'ai fini"] },
  { intention: 'ANNULER', motifs: ['annule', 'annuler', 'stop'] },
  { intention: 'AIDE', motifs: ['aide', 'au secours', 'je suis bloque'] }
 ];
