@@ -62,7 +62,8 @@ setInterval(() => {                       // le "réseau" apporte une mesure tou
 }, 500);
 
 /* ==================== COUCHE MÉTIER : règles d'alerte ==================== */
-function niveau(T) { return T >= 100 ? 'critique' : T >= 85 ? 'alerte' : 'normal'; }
+/* MODIFIÉ (ThermoTwin, compresseur) : alerte à 80 °C, critique à 95 °C */
+function niveau(T) { return T >= 95 ? 'critique' : T >= 80 ? 'alerte' : 'normal'; }
 const COULEURS = { normal: '#43a047', alerte: '#fb8c00', critique: '#e53935', perimee: '#9e9e9e' };
 
 /* ==================== COUCHE EXPÉRIENCE : affichage ==================== */
@@ -72,7 +73,7 @@ const bandeau = document.getElementById('bandeau');
 
 function rafraichir() {
   const age = (performance.now() - etat.derniereMaj) / 1000;
-  const perimee = age > 3;                                // donnée trop ancienne : on le dit !
+  const perimee = age > 5;                                // MODIFIÉ : donnée périmée après 5 s
   const n = perimee ? 'perimee' : niveau(etat.temperature);
   const h = Math.max(0.05, Math.min(1, (etat.temperature - 40) / 80)) * 0.6;
   jauge.setAttribute('height', h);
